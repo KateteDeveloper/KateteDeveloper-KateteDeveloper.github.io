@@ -413,12 +413,6 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
       </div>
     </div>
 
-    <div class="bar-panel reveal">
-      <h4>개발자로서의 성장 곡선</h4>
-      <div class="sub">단순 프로젝트 수가 아니라, 맡은 역할과 책임의 범위가 어떻게 넓어졌는지를 기준으로 그렸습니다</div>
-      <div id="lineChart"></div>
-      <div class="source-note">※ 본인의 실제 활동·프로젝트 이력(시점별 역할 변화)을 기준으로 그린 주관적 성장 곡선입니다.</div>
-    </div>
   </div>
 </section>
 
@@ -687,38 +681,6 @@ activities.forEach(a=>{
   document.getElementById('ghDuration').textContent = label;
 })();
 
-// developer growth curve — real milestones, y = scope of role/responsibility (1~5), not a raw project count
-const milestones = [
-  {date:"2025.03", level:1, title:"Android 입문", detail:"UMC 8기 챌린저로 첫 Android 프로젝트 시작"},
-  {date:"2025.07", level:2, title:"첫 실서비스 개발", detail:"LinkU 기획·개발 착수, Google Play 테스트까지 진행"},
-  {date:"2025.09", level:2.6, title:"백엔드로 영역 확장", detail:"UMC 9기 Node.js 챌린저, 서버까지 다루기 시작"},
-  {date:"2026.03", level:4, title:"백엔드 리드 경험", detail:"UMC 10기 Spring Boot 백엔드 팀장"},
-  {date:"2026.06", level:5, title:"멀티 프로젝트 총괄", detail:"리루티 팀장 + 꾹 병행, 팀 리딩과 역할 재분배 판단"}
-];
-(function(){
-  const W=760,H=260,padL=90,padR=100,padT=60,padB=70;
-  const maxV = 5;
-  const x = i => padL + i*((W-padL-padR)/(milestones.length-1));
-  const y = v => H-padB - (v/maxV)*(H-padT-padB);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto">`;
-  for(let i=1;i<=maxV;i++){
-    const gy = y(i);
-    svg += `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="#e3e6e0" stroke-width="1"/>`;
-  }
-  const pts = milestones.map((m,i)=>`${x(i)},${y(m.level)}`).join(' ');
-  const len = 1200;
-  svg += `<polyline class="line-path" points="${pts}" stroke="#006242" stroke-dasharray="${len}" stroke-dashoffset="${len}"/>`;
-  milestones.forEach((m,i)=>{
-    const px = x(i), py = y(m.level);
-    svg += `<circle class="line-dot" cx="${px}" cy="${py}" r="6" fill="#006242" opacity="0"/>`;
-    svg += `<text x="${px}" y="${py-20}" font-size="11.5" font-weight="800" fill="#0e1a15" text-anchor="middle" font-family="Paperlogy" opacity="0" class="line-dot">${m.title}</text>`;
-    svg += `<text x="${px}" y="${H-padB+22}" font-size="11" font-weight="700" fill="#5b6a63" text-anchor="middle" font-family="Paperlogy">${m.date}</text>`;
-  });
-  svg += `</svg>`;
-  document.getElementById('lineChart').innerHTML = svg +
-    `<div style="font-size:12px;color:var(--ink-soft);margin-top:6px;">${milestones.map(m=>`<div style="margin-bottom:3px;"><b style="color:var(--green)">${m.date}</b> — ${m.detail}</div>`).join('')}</div>`;
-})();
-
 // reveal on scroll (+ trigger number counters / bar widths)
 const io = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{
@@ -737,14 +699,6 @@ const io = new IntersectionObserver((entries)=>{
             if(cur>=target){ cur=target; clearInterval(t); }
             numEl.textContent = cur + suffix;
           }, 30);
-        });
-        document.querySelectorAll('.line-path').forEach(p=>{
-          p.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)';
-          p.style.strokeDashoffset = 0;
-        });
-        document.querySelectorAll('.line-dot').forEach((d,i)=>{
-          d.style.transition = 'opacity .4s ease';
-          setTimeout(()=>{ d.style.opacity = 1; }, 900 + i*30);
         });
       }
       io.unobserve(e.target);

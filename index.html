@@ -175,22 +175,6 @@ section{ padding:110px 0; }
 .pill{ font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px; background:#fff; border:1px solid var(--line); transition:all .25s ease;}
 .pill:hover{ background:var(--green); color:#fff; border-color:var(--green); transform:translateY(-2px); }
 
-/* ---------- growth ---------- */
-.growth-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:40px; }
-.stat-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 20px; text-align:center; transition:transform .3s ease, box-shadow .3s ease; }
-.stat-card:hover{ transform:translateY(-4px); box-shadow:0 14px 28px rgba(0,98,66,.12); }
-.stat-card .num{ font-size:32px; font-weight:900; color:var(--green); }
-.stat-card .lbl{ font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:4px; }
-.bar-panel{ background:var(--card); border:1px solid var(--line); border-radius:20px; padding:32px; }
-.bar-panel h4{ margin:0 0 4px; font-size:16px; font-weight:800; }
-.bar-panel .sub{ font-size:12px; color:var(--ink-soft); margin-bottom:22px; max-width:560px; }
-.source-note{ font-size:10px; color:#9aa39c; margin-top:18px; }
-.line-legend{ display:flex; gap:20px; margin-bottom:6px; flex-wrap:wrap; }
-.line-legend span{ display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--ink-soft); }
-.line-legend i{ width:14px; height:3px; border-radius:2px; display:inline-block; }
-.line-path{ fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.line-dot{ transition:r .2s ease; }
-
 /* ---------- projects ---------- */
 .proj-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:22px; }
 .proj-card{
@@ -268,7 +252,6 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
   .about{ grid-template-columns:1fr; }
   .proj-grid, .paper-grid{ grid-template-columns:1fr; }
   .info-grid{ grid-template-columns:1fr 1fr; }
-  .growth-grid{ grid-template-columns:repeat(2,1fr); }
   .nav-links{ display:none; }
   .hero-tree{ display:none; }
 }
@@ -296,7 +279,6 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#skills">Skills</a></li>
-      <li><a href="#growth">Growth</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#activities">Activities</a></li>
       <li><a href="#papers">Papers</a></li>
@@ -389,34 +371,7 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
   </div>
 </section>
 
-<section id="growth">
-  <div class="wrap">
-    <span class="tag">Growth</span>
-    <h2 class="sec-title reveal">성장 지표</h2>
-
-    <div class="growth-grid">
-      <div class="stat-card reveal">
-        <div class="num" data-count="5">0</div>
-        <div class="lbl">Public Repositories</div>
-      </div>
-      <div class="stat-card reveal">
-        <div class="num" data-count="25">0</div>
-        <div class="lbl">GitHub Followers</div>
-      </div>
-      <div class="stat-card reveal">
-        <div class="num" data-count="7">0</div>
-        <div class="lbl">Shipped Projects</div>
-      </div>
-      <div class="stat-card reveal">
-        <div class="num" id="ghDuration">0</div>
-        <div class="lbl">GitHub 활동 (2024.12~)</div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<section id="projects" style="background:#fff;">
+<section id="projects">
   <div class="wrap">
     <span class="tag">Projects</span>
     <h2 class="sec-title reveal">만든 것들</h2>
@@ -424,7 +379,7 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
   </div>
 </section>
 
-<section id="activities">
+<section id="activities" style="background:#fff;">
   <div class="wrap">
     <span class="tag">Activities</span>
     <h2 class="sec-title reveal">함께 성장한 시간</h2>
@@ -432,7 +387,7 @@ footer p{ color:rgba(255,255,255,.55); margin:0 0 28px; }
   </div>
 </section>
 
-<section id="papers" style="background:#fff;">
+<section id="papers">
   <div class="wrap">
     <span class="tag">Papers</span>
     <h2 class="sec-title reveal">학술 논문</h2>
@@ -669,44 +624,16 @@ activities.forEach(a=>{
     </div>`;
 });
 
-// GitHub activity duration — computed live from real join date (2024-12-27), never goes stale
-(function(){
-  const start = new Date(2024,11,27);
-  const now = new Date();
-  let months = (now.getFullYear()-start.getFullYear())*12 + (now.getMonth()-start.getMonth());
-  if(now.getDate() < start.getDate()) months--;
-  const years = Math.floor(months/12);
-  const rem = months%12;
-  const label = years>0 ? `${years}년 ${rem}개월` : `${rem}개월`;
-  document.getElementById('ghDuration').textContent = label;
-})();
-
 // reveal on scroll (+ trigger number counters / bar widths)
 const io = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('on');
-      if(e.target.id==='growth' || e.target.closest('#growth')){
-        document.querySelectorAll('.num[data-count]').forEach(numEl=>{
-          if(numEl.dataset.done) return;
-          numEl.dataset.done = '1';
-          const target = parseInt(numEl.dataset.count,10);
-          const suffix = numEl.dataset.suffix || '';
-          let cur = 0;
-          const step = Math.max(1, Math.round(target/30));
-          const t = setInterval(()=>{
-            cur += step;
-            if(cur>=target){ cur=target; clearInterval(t); }
-            numEl.textContent = cur + suffix;
-          }, 30);
-        });
-      }
       io.unobserve(e.target);
     }
   });
 },{threshold:0.15});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-io.observe(document.getElementById('growth'));
 
 // nav solid on scroll
 const nav = document.getElementById('nav');
